@@ -17,6 +17,10 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .toggle button.on{color:var(--accent)}
 .gear{width:38px;height:38px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center}
 .gear:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.topbtns{display:flex;gap:8px;align-items:center}
+.close{width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:600;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
+.close:hover{color:#fff;background:#E5484D}
+.close:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
 .menu{display:none;margin-top:9px;border-radius:14px;padding:9px 11px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);font-size:13px;color:var(--text)}
 .menu.open{display:block}
 .menu .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
@@ -102,13 +106,13 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 <body><div class="stage"><div class="card">
   <div class="top drag">
     <div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div>
-    <button class="gear" id="gear" title="设置">⚙</button>
+    <div class="topbtns"><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="关闭">✕</button></div>
   </div>
   <div class="menu" id="menu">
     <div class="row"><span>窗口置顶</span><input type="checkbox" id="chkTop" checked></div>
     <div class="row"><span>点击音效</span><input type="checkbox" id="chkSound" checked></div>
     <div class="row"><span>透明度</span><input type="range" id="rngOp" min="50" max="100" value="100"></div>
-    <div class="row"><span>拖动顶部空白处移动</span><button class="quit" id="btnQuit">退出</button></div>
+    <div class="row"><span>拖动顶部空白处移动，右上角 ✕ 关闭</span></div>
   </div>
   <div class="head drag">
     <div class="big" id="big">27</div>
@@ -344,7 +348,7 @@ const _chkSound=document.getElementById('chkSound'); _chkSound.checked=soundOn;
 _chkSound.onchange=e=>{ soundOn=e.target.checked; localStorage.setItem('cal-widget-sound', soundOn?'1':'0'); if(soundOn) playClick('toggle'); };
 document.getElementById('chkTop').onchange=e=>{ if(ipc) ipc.send('set-top',e.target.checked); };
 document.getElementById('rngOp').oninput=e=>{ if(ipc) ipc.send('set-opacity',e.target.value/100); else document.querySelector('.stage').style.opacity=e.target.value/100; };
-document.getElementById('btnQuit').onclick=()=>{ if(ipc) ipc.send('quit'); else window.close(); };
+document.getElementById('btnClose').onclick=()=>{ playClick('del'); if(ipc) ipc.send('quit'); else window.close(); };
 // 到时提醒：每20秒查一次，同一条只提醒一次
 let reminded={};
 function checkRemind(){
@@ -366,7 +370,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?588:390)+(document.getElementById('menu').classList.contains('open')?135:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?588:390)+(document.getElementById('menu').classList.contains('open')?115:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function cdEffective(c){
   const today=new Date(); today.setHours(0,0,0,0);
