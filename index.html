@@ -124,7 +124,7 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:transpar
   <style>@keyframes remindFlash{0%,100%{background:#E53935}50%{background:#FF6F60}}#remindBar.flash{animation:remindFlash .7s ease-in-out 6}</style>
   <div class="top drag">
     <div class="title"><div class="t1"><span class="dot"></span>日历</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天">2026年12月</div></div>
-    <div class="topbtns"><div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="关闭">✕</button></div>
+    <div class="topbtns"><div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="隐藏到托盘（右下角图标可恢复）">✕</button></div>
   </div>
   <div class="menu" id="menu">
     <div class="row"><span>窗口置顶</span><input type="checkbox" id="chkTop" checked></div>
@@ -132,8 +132,9 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:transpar
     <div class="row"><span>开机自启</span><input type="checkbox" id="chkAuto"></div>
     <div class="row"><span>透明度</span><input type="range" id="rngOp" min="50" max="100" value="100"></div>
     <div class="row"><span>天气城市</span><span><input type="text" id="inCity" placeholder="如 株洲" style="width:76px;padding:5px 7px;font-size:13px"> <button id="btnCity" style="padding:5px 9px;border-radius:8px;font-size:13px;font-weight:700;color:var(--accent);background:#F6F0E8;box-shadow:2px 2px 5px rgba(140,120,100,.3)">设定</button></span></div>
-    <div class="row"><span>城市留空点设定=自动定位；滚轮翻页，点年月回今天，✕关闭</span></div>
+    <div class="row"><span>城市留空点设定=自动定位；滚轮翻页，点年月回今天，✕隐藏到托盘，右下角托盘图标可恢复/退出</span></div>
     <button id="menuDone" style="width:100%;margin-top:8px;background:#E53935;color:#fff;border:none;border-radius:11px;padding:9px;font-size:15px;font-weight:800;cursor:pointer">完成</button>
+    <button id="menuQuit" style="width:100%;margin-top:6px;background:transparent;color:#9A8B7A;border:none;padding:5px;font-size:13px;font-weight:700;cursor:pointer">退出程序</button>
   </div>
   <div class="calpanel">
     <div class="week" id="week"></div>
@@ -388,7 +389,8 @@ const _chkSound=document.getElementById('chkSound'); _chkSound.checked=soundOn;
 _chkSound.onchange=e=>{ soundOn=e.target.checked; localStorage.setItem('cal-widget-sound', soundOn?'1':'0'); if(soundOn) playClick('toggle'); };
 document.getElementById('chkTop').onchange=e=>{ if(ipc) ipc.send('set-top',e.target.checked); };
 document.getElementById('rngOp').oninput=e=>{ if(ipc) ipc.send('set-opacity',e.target.value/100); else document.querySelector('.stage').style.opacity=e.target.value/100; };
-document.getElementById('btnClose').onclick=()=>{ playClick('del'); if(ipc) ipc.send('quit'); else window.close(); };
+document.getElementById('menuQuit').onclick=()=>{ playClick('del'); if(ipc) ipc.send('quit'); };
+document.getElementById('btnClose').onclick=()=>{ playClick('del'); if(ipc) ipc.send('hide'); };
 // 到时提醒：每20秒查一次，同一条只提醒一次。系统通知+卡片顶部红色横幅兜底
 let reminded={};
 function showRemindBar(it){
@@ -430,7 +432,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?708:514)+(document.getElementById('menu').classList.contains('open')?225:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)+(document.getElementById('remindBar').style.display==='block'?92:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?708:514)+(document.getElementById('menu').classList.contains('open')?260:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)+(document.getElementById('remindBar').style.display==='block'?92:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function cdEffective(c){
   const today=new Date(); today.setHours(0,0,0,0);
