@@ -18,7 +18,7 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .gear{width:38px;height:38px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center}
 .gear:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
 .topbtns{display:flex;gap:8px;align-items:center}
-.weather{flex:1;margin:0 8px;min-width:0;height:38px;border-radius:19px;padding:3px 6px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;background:transparent}
+.weather{margin-left:auto;width:96px;flex:none;height:52px;align-self:flex-end;border-radius:19px;padding:3px 6px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;background:transparent}
 .weather .wc{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .weather .wt{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .weather .wt b{color:var(--accent);font-size:14px}
@@ -111,7 +111,6 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 <body><div class="stage"><div class="card">
   <div class="top drag">
     <div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div>
-    <button class="weather" id="weather" title="点击刷新天气"><span class="wc">📍定位中…</span><span class="wt">天气加载中</span></button>
     <div class="topbtns"><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="关闭">✕</button></div>
   </div>
   <div class="menu" id="menu">
@@ -119,12 +118,12 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
     <div class="row"><span>点击音效</span><input type="checkbox" id="chkSound" checked></div>
     <div class="row"><span>透明度</span><input type="range" id="rngOp" min="50" max="100" value="100"></div>
     <div class="row"><span>天气城市</span><span><input type="text" id="inCity" placeholder="如 株洲" style="width:76px;border:none;outline:none;background:#EDF2F9;border-radius:8px;padding:5px 7px;font-size:13px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)"> <button id="btnCity" style="padding:5px 9px;border-radius:8px;font-size:13px;font-weight:700;color:var(--accent);box-shadow:2px 2px 5px var(--dark),-2px -2px 5px var(--light)">设定</button></span></div>
-    <div class="row"><span>城市留空点设定=自动定位；拖顶部空白移动，✕关闭</span></div>
+    <div class="row"><span>城市留空点设定=自动定位；滚轮翻页，点年月回今天，✕关闭</span></div>
   </div>
   <div class="head drag">
     <div class="big" id="big">27</div>
-    <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym">2026年12月</div></div>
-    <div class="nav"><button id="prev">‹</button><button id="next">›</button></div>
+    <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天" style="cursor:pointer">2026年12月</div></div>
+    <button class="weather" id="weather" title="点击刷新天气"><span class="wc">📍定位中…</span><span class="wt">天气加载中</span></button>
   </div>
   <div class="lunar" id="lunar"></div>
   <div class="week" id="week"></div>
@@ -335,8 +334,10 @@ function setMode(m){
 }
 document.getElementById('btnWeek').onclick=()=>{ playClick('toggle'); setMode('week'); };
 document.getElementById('btnMonth').onclick=()=>{ playClick('toggle'); setMode('month'); };
-document.getElementById('prev').onclick=()=>{ playClick('nav'); if(mode==='week') cursor.setDate(cursor.getDate()-7); else cursor.setMonth(cursor.getMonth()-1); render(false); };
-document.getElementById('next').onclick=()=>{ playClick('nav'); if(mode==='week') cursor.setDate(cursor.getDate()+7); else cursor.setMonth(cursor.getMonth()+1); render(false); };
+function flip(dir){ playClick('nav'); if(mode==='week') cursor.setDate(cursor.getDate()+7*dir); else cursor.setMonth(cursor.getMonth()+dir); render(false); }
+let wheelLock=0;
+document.addEventListener('wheel',e=>{ if(e.target.closest('input,textarea,.menu,.cdedit,.add')) return; const now=Date.now(); if(now-wheelLock<280) return; wheelLock=now; flip(e.deltaY>0?1:-1); },{passive:true});
+document.getElementById('ym').onclick=()=>{ playClick('nav'); cursor=new Date(); sel=new Date(); sel.setHours(0,0,0,0); render(false); };
 document.getElementById('plus').onclick=()=>{ playClick('plus'); const a=document.getElementById('add'); a.className='add'+(a.classList.contains('open')?'':' open'); if(a.classList.contains('open')) document.getElementById('inText').focus(); };
 function addItem(){
   const time=document.getElementById('inTime').value||'09:00';
