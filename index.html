@@ -62,7 +62,9 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .day.has .dot{visibility:visible}
 .day.sel{background:#F2F6FC;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
 .day.sel .d{color:var(--accent)}
-.day.today .d{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.day.today{background:#E53935;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.day.today .w,.day.today .d,.day.today .lu,.day.today .lu.f{color:#fff}
+.day.today .dot{background:#fff}
 .month{display:none;margin-top:9px}
 .month.open{display:block;animation:fadeIn .4s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -74,7 +76,9 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .cell .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);visibility:hidden;margin-top:1px}
 .cell.has .dot{visibility:visible}
 .cell.sel{background:#F2F6FC;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
-.cell.today{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.cell.today{background:#E53935;color:#fff;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.cell.today .lu,.cell.today .lu.f{color:#fff}
+.cell.today .dot{background:#fff}
 .cd{margin-top:11px;width:100%;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;border-radius:15px;padding:7px 13px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);text-align:left}
 .cd .lab{font-size:13px;white-space:nowrap;color:var(--text);font-weight:600}
 .cd .num{font-size:24px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
