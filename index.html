@@ -80,7 +80,7 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .cdedit .cdprev.err{color:#D64545;font-weight:600}
 .cdedit .cdhint{font-size:12px;color:var(--muted)}
 .cdedit input[type=date]{width:132px}
-.cdedit .cdlist div{display:flex;justify-content:space-between;padding:4px 0}
+.cdedit .festbtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cdedit .festbtns button{height:30px;padding:0 10px;border-radius:15px;font-size:13px;font-weight:600;color:var(--text)}.cdedit .festbtns button:active{color:var(--accent);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}.cdedit .cdlist div{display:flex;justify-content:space-between;padding:4px 0}
 .cdedit .cdlist button{height:auto;padding:2px 8px;box-shadow:none;background:transparent;color:var(--muted)}
 .sched{margin-top:14px;display:flex;align-items:stretch;gap:12px}
 .list{flex:1;min-height:64px;border-radius:18px;padding:12px 14px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);transition:opacity .25s}
@@ -123,6 +123,7 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
   </div>
   <button class="cd" id="cdBar" title="点击切换，右键/长按编辑"></button>
   <div class="cdedit" id="cdEdit">
+    <div class="cdhint" style="margin-bottom:6px">节假日快捷：点一下自动填下一次日期</div><div class="festbtns" id="festBtns"></div>
     <div class="row"><input type="text" id="cdName" placeholder="名称，如：2029元旦" maxlength="12"></div>
     <div class="row"><input type="text" id="cdDateText" placeholder="日期直接打字，如 2029-01-01" inputmode="numeric" autocomplete="off"></div>
     <div class="row"><span class="cdprev" id="cdPreview"></span></div>
@@ -194,13 +195,31 @@ function playClick(kind){
 // 农历+节日+节气（离线：Chromium内置中文历 + 节气近似公式）
 const LM=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
 const LD=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-const _lf=new Intl.DateTimeFormat('zh-Hans-CN-u-ca-chinese',{month:'numeric',day:'numeric'});
-const _lfLong=new Intl.DateTimeFormat('zh-Hans-CN-u-ca-chinese',{month:'long'});
+// 农历数据表 1900-2100（sxtwl寿星天文历生成，修正内置Intl 2027春节差1天）
+const LUNAR_TABLE=["8:0100101101101", "0:010010101110", "0:101001010111", "5:0101001001101", "0:110100100110", "0:110110010101", "4:0110101010101", "0:010101101010", "0:100110101101", "2:0100101011101", "0:010010101110", "6:1010010011011", "0:101001001101", "0:110100100101", "5:1101010100101", "0:101101010100", "0:110101101010", "2:1001011011010", "0:100101011011", "7:0100100110111", "0:010010010111", "0:101001001011", "5:1011001001011", "0:011010100101", "0:011011010100", "4:1010110110101", "0:001010110110", "0:100101010111", "2:0100100101111", "0:010010010111", "6:0110010010110", "0:110101001010", "0:111010100101", "5:0110110101001", "0:010110101101", "0:001010110110", "3:1001001101110", "0:100100101110", "7:1100100101101", "0:110010010101", "0:110101001010", "6:1101101001010", "0:101101010101", "0:010101101010", "4:1010101011011", "0:001001011101", "0:100100101101", "2:1100100101011", "0:101010010101", "7:1011010010101", "0:011011001010", "0:101101010101", "5:0101010110101", "0:010011011010", "0:101001011011", "3:0101001010111", "0:010100101011", "8:1010100101010", "0:111010010101", "0:011010101010", "6:1010110101010", "0:101010110101", "0:010010110110", "4:1010010101110", "0:101001010111", "0:010100100110", "3:1110100100110", "0:110110010101", "7:0101101010101", "0:010101101010", "0:100101101101", "5:0100101011101", "0:010010101101", "0:101001001101", "4:1101001001101", "0:110100100101", "8:1101010100101", "0:101101010100", "0:101101101010", "6:1001011011010", "0:100101011011", "0:010010011011", "4:1010010010111", "0:101001001011", "10:1011001001011", "0:011010100101", "0:011011010100", "6:1010110110100", "0:101010110110", "0:100101010111", "5:0100100101111", "0:010010010111", "0:011001001011", "3:0110101001010", "0:111010100101", "8:0110101100101", "0:010110101100", "0:101010110110", "5:1001001101101", "0:100100101110", "0:110010010110", "4:1101010010101", "0:110101001010", "0:110110100101", "2:0101101010101", "0:010101101010", "7:1010101011011", "0:001001011101", "0:100100101101", "5:1100100101011", "0:101010010101", "0:101101001010", "4:1011010101010", "0:101011010101", "9:0101010110101", "0:010010111010", "0:101001011011", "6:0101001010111", "0:010100101011", "0:101010010011", "4:0111010010101", "0:011010101010", "0:101011010101", "2:0100110110101", "0:010010110110", "6:1010010101110", "0:101001001110", "0:110100100110", "5:1110100100110", "0:110101010011", "0:010110101010", "3:0110101101010", "0:100101101101", "11:0100101011101", "0:010010101101", "0:101001001101", "6:1101001001011", "0:110100100101", "0:110101010010", "5:1101101010100", "0:101101011010", "0:010101101101", "2:0100101011011", "0:010010011011", "7:1010010010111", "0:101001001011", "0:101010100101", "5:1011010100101", "0:011011010010", "0:101011011010", "3:0101010110110", "0:100100110111", "8:0100100101111", "0:010010010111", "0:011001001011", "6:0110101001010", "0:111010100101", "0:011010101010", "4:1010101101100", "0:101010101110", "0:100100101110", "3:1100100101110", "0:110010010110", "7:1101010010101", "0:110101001010", "0:110110100101", "5:0101101010101", "0:010101101010", "0:101001101101", "4:0101001011101", "0:010100101101", "8:1010100101011", "0:101010010101", "0:101101001010", "6:1011010101010", "0:101011010101", "0:010101011010", "4:1010010111010", "0:101001011011", "0:010100101011", "3:1010100100111", "0:011010010011", "7:0111001010011", "0:011010101010", "0:101011010101", "5:0100110110101", "0:010010110110", "0:101001010111", "4:0101001001110", "0:110100010110", "8:1110100100110", "0:110101010010", "0:110110101010", "6:0110101101010", "0:010101101101", "0:010010101110", "4:1010010011101", "0:101000101101", "0:110100010101", "2:1101100100101", "0:110101010010"];
 function lunarOf(d){
-  const parts=_lf.formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12));
-  let m=1,day=1;
-  let leap=false; parts.forEach(x=>{ if(x.type==='month'){leap=x.value.indexOf('闰')>=0;m=parseInt(x.value.replace(/[^0-9]/g,''));} if(x.type==='day')day=parseInt(x.value); });
-    return {m,day,leap,name:(leap?'闰':'')+LM[m-1]+LD[day-1],short:day===1?(leap?'闰':'')+LM[m-1]:LD[day-1]};
+  const base=Date.UTC(1900,0,31);
+  let off=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-base)/86400000);
+  if(off<0){ return {m:1,day:1,leap:false,name:'正月初一',short:'正月'}; }
+  let y=1900;
+  while(y<=2100){
+    const [leapS,bits]=LUNAR_TABLE[y-1900].split(':');
+    const yearDays=[...bits].reduce((a,c)=>a+(c==='1'?30:29),0);
+    if(off<yearDays){
+      const leap=+leapS; let m=1,isLeap=false;
+      for(let i=0;i<bits.length;i++){
+        const len=bits[i]==='1'?30:29;
+        if(off<len){
+          const day=off+1;
+          return {m,day,leap:isLeap,year:y,name:(isLeap?'闰':'')+LM[m-1]+LD[day-1],short:day===1?(isLeap?'闰':'')+LM[m-1]:LD[day-1]};
+        }
+        off-=len;
+        if(leap&&m===leap&&!isLeap){ isLeap=true; } else { m++; isLeap=false; }
+      }
+    }
+    off-=yearDays; y++;
+  }
+  return {m:1,day:1,leap:false,name:'正月初一',short:'正月'};
 }
 const SOLAR_FEST={'1-1':'元旦','2-14':'情人节','3-8':'妇女节','3-12':'植树节','4-1':'愚人节','5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节','8-1':'建军节','9-10':'教师节','10-1':'国庆节','12-25':'圣诞节'};
 const LUNAR_FEST={'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
@@ -344,7 +363,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?725:485)+(document.getElementById('menu').classList.contains('open')?120:0)+(document.getElementById('cdEdit').classList.contains('open')?305:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?725:485)+(document.getElementById('menu').classList.contains('open')?120:0)+(document.getElementById('cdEdit').classList.contains('open')?430:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function renderCd(){
   const bar=document.getElementById('cdBar');
@@ -404,7 +423,47 @@ document.getElementById('cdSave').onclick=()=>{ const name=document.getElementBy
   const ex=cds.findIndex(x=>x.name===name);
   if(ex>=0){ cds[ex].date=date; cdIdx=ex; } else { cds.push({name,date}); cdIdx=cds.length-1; }
   saveCds(); document.getElementById('cdName').value=''; document.getElementById('cdDateText').value=''; updateCdPreview(); renderCd(); };
+
+// 节假日倒计时：点按钮自动填下一次日期（已过自动算明年）
+const HOLIDAYS=[
+ {name:'元旦',type:'solar',m:1,d:1},{name:'除夕',type:'chuxi'},{name:'春节',type:'lunar',m:1,d:1},
+ {name:'元宵节',type:'lunar',m:1,d:15},{name:'清明节',type:'term',term:'清明'},{name:'劳动节',type:'solar',m:5,d:1},
+ {name:'端午节',type:'lunar',m:5,d:5},{name:'七夕',type:'lunar',m:7,d:7},{name:'中秋节',type:'lunar',m:8,d:15},
+ {name:'国庆节',type:'solar',m:10,d:1},{name:'冬至',type:'term',term:'冬至'},{name:'圣诞节',type:'solar',m:12,d:25}
+];
+function nextHoliday(h){
+  const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<800;i++){
+    const d=new Date(today); d.setDate(d.getDate()+i);
+    let hit=false;
+    if(h.type==='solar') hit=(d.getMonth()+1===h.m&&d.getDate()===h.d);
+    else if(h.type==='term') hit=(termOf(d)===h.term);
+    else if(h.type==='chuxi'){ const t=new Date(d); t.setDate(d.getDate()+1); const nl=lunarOf(t); hit=(nl.m===1&&nl.day===1&&!nl.leap); }
+    else { const lu=lunarOf(d); hit=(!lu.leap&&lu.m===h.m&&lu.day===h.d); }
+    if(hit) return key(d);
+  }
+  return key(today);
+}
+function buildFestBtns(){
+  const box=document.getElementById('festBtns'); box.innerHTML='';
+  HOLIDAYS.forEach(h=>{
+    const b=document.createElement('button'); b.textContent=h.name;
+    b.onclick=()=>{ playClick('toggle');
+      document.getElementById('cdName').value=h.name;
+      document.getElementById('cdDateText').value=nextHoliday(h);
+      updateCdPreview();
+    };
+    box.appendChild(b);
+  });
+}
+buildFestBtns();
+// 首次预置最近3个节假日倒计时（删光后不重复预置）
+if(!cds.length && !localStorage.getItem('cal-widget-cd-preset')){
+  cds=HOLIDAYS.map(h=>({name:h.name,date:nextHoliday(h)}))
+    .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  cdIdx=0; localStorage.setItem('cal-widget-cd-preset','1'); saveCds();
+}
 renderCd();
 render(false);
-const _q=new URLSearchParams(location.search); if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month'); if(_q.get('cd')==='demo'&&!cds.length){cds=[{name:'元旦',date:'2027-01-01'},{name:'春节',date:'2027-02-05'}];cdIdx=0;renderCd();} if(_q.get('cd')==='edit2029'){openCdEdit();document.getElementById('cdName').value='2029元旦';document.getElementById('cdDateText').value='2029-01-01';updateCdPreview();} if(_q.get('cd')==='edit'){if(!cds.length)cds=[{name:'元旦',date:'2027-01-01'}];renderCd();openCdEdit();}
+const _q=new URLSearchParams(location.search); if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month'); if(_q.get('cd')==='demo'&&!cds.length){cds=[{name:'元旦',date:'2027-01-01'},{name:'春节',date:'2027-02-05'}];cdIdx=0;renderCd();} if(_q.get('cd')==='edit2029'){openCdEdit();document.getElementById('cdName').value='2029元旦';document.getElementById('cdDateText').value='2029-01-01';updateCdPreview();} if(_q.get('cd')==='fest'){openCdEdit();document.getElementById('cdName').value='春节';document.getElementById('cdDateText').value=nextHoliday(HOLIDAYS[2]);updateCdPreview();} if(_q.get('cd')==='edit'){if(!cds.length)cds=[{name:'元旦',date:'2027-01-01'}];renderCd();openCdEdit();}
 </script></body></html>
