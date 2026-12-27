@@ -2,152 +2,149 @@
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <title>桌面日历</title>
 <style>
-:root{--bg:#E4EBF5;--light:#FFFFFF;--dark:#AEB7C2;--accent:#FF7A00;--text:#3A4452;--muted:#8A95A5}
+:root{--bg:#F3EDE6;--panel:#FAF6F0;--card:#FBF8F3;--ink:#2B2622;--muted:#8D8378;--faint:#B9AEA1;--red:#D64545;--accent:#E4572E;--shadow:0 10px 28px rgba(120,95,70,.22)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
 body{background:transparent;overflow:hidden}
-.stage{width:380px;padding:10px;background:transparent}
-.card{background:linear-gradient(145deg,#EDF2F9,#DCE5F0);border-radius:24px;padding:17px 17px 15px;box-shadow:0 6px 18px rgba(60,50,90,.28);transition:all .45s cubic-bezier(.22,1,.36,1)}
+.stage{width:400px;padding:10px;background:transparent}
+.card{background:linear-gradient(160deg,#F6F0E8,#EFE7DC);border-radius:28px;padding:18px 16px 14px;box-shadow:var(--shadow);transition:all .45s cubic-bezier(.22,1,.36,1)}
 .drag{-webkit-app-region:drag}
-button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg);color:var(--text)}
-.top{display:flex;justify-content:space-between;align-items:center}
-.toggle{display:flex;width:124px;height:34px;border-radius:17px;padding:4px;position:relative;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
-.toggle .pill{position:absolute;top:4px;left:4px;width:58px;height:26px;border-radius:13px;background:#F2F6FC;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.toggle.is-month .pill{transform:translateX(58px)}
-.toggle button{flex:1;position:relative;z-index:1;background:transparent;font-size:14px;font-weight:600;color:var(--muted);transition:color .3s}
-.toggle button.on{color:var(--accent)}
-.gear{width:38px;height:38px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center}
-.gear:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
-.topbtns{display:flex;gap:8px;align-items:center}
-.weather{flex:0 0 160px;margin-left:auto;padding:1px 0 0 12px;border-left:1px solid rgba(174,183,194,.45);background:transparent;text-align:left}
-.weather .wtop{display:flex;align-items:center;gap:6px}
-.weather .wtemp{font-size:34px;line-height:1;font-weight:300;color:var(--text);font-variant-numeric:tabular-nums}
-.weather .wloc{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap}
-.weather .wloc i{font-style:normal;color:var(--accent)}
-.weather .wcond{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
-.weather .wicon{margin-left:auto;line-height:0}.weather .wicon svg{width:34px;height:34px}
-.weather .wdays{display:flex;margin-top:4px}
-.weather .wday{flex:1;text-align:center}
-.weather .wday .dl{font-size:10px;font-weight:700;color:var(--muted)}
-.weather .wday .di{line-height:0;margin:1px 0}.weather .wday .di svg{width:22px;height:22px}
-.weather .wday .dr{font-size:10px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.weather .wmsg{font-size:12px;color:var(--muted);font-weight:600;padding:16px 0;text-align:center}
-.close{width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:600;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
+button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:transparent;color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.title .t1{display:flex;align-items:center;gap:7px;font-size:25px;font-weight:800;letter-spacing:1px}
+.title{margin-left:13px}.title .dot{width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:-13px;flex:0 0 9px}
+.title .ym{font-size:15px;color:#6E6459;font-weight:600;margin-top:1px;cursor:pointer}
+.topbtns{display:flex;gap:6px;align-items:center;padding-top:3px}
+.toggle{display:flex;width:104px;height:34px;border-radius:17px;padding:3px;position:relative;background:#E3DAD0;box-shadow:inset 2px 2px 5px rgba(140,120,100,.35)}
+.toggle .pill{position:absolute;top:3px;left:3px;width:49px;height:28px;border-radius:14px;background:#FFFDF9;box-shadow:0 2px 6px rgba(120,95,70,.25);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.toggle.is-month .pill{transform:translateX(49px)}
+.toggle button{flex:1;position:relative;z-index:1;font-size:14px;font-weight:700;color:#7A6F63;transition:color .3s}
+.toggle button.on{color:var(--ink)}
+.gear,.close{width:30px;height:30px;border-radius:50%;font-size:14px;color:#8D8378;background:#EFE8DE;box-shadow:2px 2px 5px rgba(140,120,100,.3),-2px -2px 5px #FFFDF8;display:flex;align-items:center;justify-content:center}
 .close:hover{color:#fff;background:#E5484D}
-.close:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
-.menu{display:none;margin-top:9px;border-radius:14px;padding:9px 11px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);font-size:13px;color:var(--text)}
+.menu{display:none;margin-top:10px;border-radius:16px;padding:9px 12px;background:var(--panel);box-shadow:inset 2px 2px 6px rgba(140,120,100,.25);font-size:13px}
 .menu.open{display:block}
 .menu .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
 .menu input[type=range]{width:130px;accent-color:var(--accent)}
-.menu .quit{color:var(--accent);font-weight:700;background:transparent;font-size:13px}
-.head{display:flex;align-items:center;gap:10px;margin:11px 2px 3px}
-.big{font-size:54px;line-height:.95;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;transition:opacity .25s,transform .25s}
-.big.fade{opacity:0;transform:translateY(6px)}
-.meta{flex:0 0 62px}
-.meta .wd{font-size:16px;white-space:nowrap;font-weight:700;color:var(--text)}
-.meta .ym{font-size:11px;white-space:nowrap;color:var(--muted);margin-top:2px}
-.clockrow{display:flex;align-items:baseline;gap:10px;margin:5px 2px 0}
-.clock{font-size:25px;line-height:1;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:1px;white-space:nowrap}
-.clock .sec{color:var(--accent);font-size:18px}
-.clock .ampm{font-size:11px;font-weight:700;color:var(--muted);margin-left:5px;letter-spacing:0}
-.lunar{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;color:var(--muted);font-weight:600;transition:opacity .25s}
-.lunar.fade{opacity:0}
-.lunar b{color:var(--text)}
-.lunar .fest{color:#fff;background:var(--accent);font-size:12px;font-weight:700;padding:3px 10px;border-radius:11px;box-shadow:2px 2px 5px var(--dark)}
-.day .lu,.cell .lu{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px;line-height:1.1}
-.day .lu.f,.cell .lu.f{color:var(--accent)}
-.nav{display:flex;gap:6px;margin-left:auto;padding-bottom:5px}
-.nav button{width:29px;height:29px;border-radius:50%;font-size:15px;color:var(--muted);box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
-.week{display:flex;justify-content:space-between;margin-top:9px;position:relative}
-.day{width:41px;text-align:center;padding:6px 0 5px;border-radius:12px;position:relative;transition:all .3s;background:transparent}
+.calpanel{margin-top:13px;background:var(--panel);border-radius:20px;padding:10px 8px 8px;box-shadow:0 3px 10px rgba(140,120,100,.14),inset 0 1px 0 #FFFDF8}
+.week{display:flex;justify-content:space-between}
+.day{width:46px;text-align:center;padding:4px 0 3px;border-radius:13px;position:relative;transition:all .3s}
 .day .w{font-size:12px;color:var(--muted);font-weight:600}
-.day .w.we{color:var(--accent)}
-.day .d{font-size:16px;font-weight:700;color:var(--text);margin-top:2px;font-variant-numeric:tabular-nums}
-.day .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:2px auto 0;visibility:hidden}
-.day.has .dot{visibility:visible}
-.day.sel{background:#F2F6FC;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.day .d{font-size:20px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+.day .lu,.cell .lu{font-size:10px;color:var(--faint);font-weight:600;line-height:1.15}
+.day .lu.f,.cell .lu.f{color:var(--accent)}
+.day .dot,.cell .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:1px auto 0;visibility:hidden}
+.day.has .dot,.cell.has .dot{visibility:visible}
+.day.sel{background:#F0E7DA;box-shadow:inset 2px 2px 5px rgba(140,120,100,.3)}
 .day.sel .d{color:var(--accent)}
-.day.today{background:#E53935;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.day.today{background:var(--red);box-shadow:0 4px 10px rgba(214,69,69,.4)}
 .day.today .w,.day.today .d,.day.today .lu,.day.today .lu.f{color:#fff}
 .day.today .dot{background:#fff}
-.month{display:none;margin-top:9px}
+.month{display:none}
 .month.open{display:block;animation:fadeIn .4s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.mhead,.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
-.mhead span{font-size:12px;color:var(--muted);font-weight:600;padding:2px 0}
-.mhead span.we{color:var(--accent)}
-.cell{height:39px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--text);background:transparent;position:relative;transition:all .25s;font-variant-numeric:tabular-nums}
-.cell.dim{color:#B9C2CF}
-.cell .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);visibility:hidden;margin-top:1px}
-.cell.has .dot{visibility:visible}
-.cell.sel{background:#F2F6FC;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
-.cell.today{background:#E53935;color:#fff;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.mhead,.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.mhead span{font-size:13px;color:var(--muted);font-weight:600;padding:2px 0 5px}
+.cell{height:43px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;font-weight:600;position:relative;transition:all .25s;font-variant-numeric:tabular-nums}
+.cell.dim{color:#CFC4B6}
+.cell.dim .lu{color:#D8CFC2}
+.cell.sel{background:#F0E7DA;color:var(--accent);box-shadow:inset 2px 2px 5px rgba(140,120,100,.3)}
+.cell.today{background:var(--red);color:#fff;box-shadow:0 4px 10px rgba(214,69,69,.4)}
 .cell.today .lu,.cell.today .lu.f{color:#fff}
 .cell.today .dot{background:#fff}
-.cd{margin-top:11px;width:100%;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;border-radius:15px;padding:7px 13px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);text-align:left}
-.cd .lab{font-size:13px;white-space:nowrap;color:var(--text);font-weight:600}
-.cd .num{font-size:24px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
-.cd .unit{font-size:14px;color:var(--text);font-weight:600}
-.cd .dots{margin-left:auto;display:flex;gap:5px}
-.cd .dots i{width:6px;height:6px;border-radius:50%;background:#C6CFDB}
-.cd .dots i.on{background:var(--accent)}
-.cd .hint{font-size:13px;color:var(--muted)}.cd .edit{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}.cd .age{font-size:11px;white-space:nowrap;color:var(--muted);font-weight:600}.cdedit .opts{display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:13px;color:var(--text);margin-bottom:6px}.cdedit .opts label{display:flex;gap:5px;align-items:center;cursor:pointer}.cdedit .opts input[type=number]{width:92px}.cdedit input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
-.cdedit{display:none;margin-top:9px;border-radius:14px;padding:9px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.cards{display:flex;gap:9px;margin-top:11px}
+.icard{flex:1;height:112px;border-radius:18px;background:var(--card);box-shadow:0 4px 12px rgba(140,120,100,.16),inset 0 1px 0 #FFFDF8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;text-align:center;overflow:hidden}
+.icard .lab{font-size:12px;color:#6E6459;font-weight:700}
+.icard .big2{font-size:25px;font-weight:800;line-height:1.12;letter-spacing:1px}
+.icard .sub{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.icard .wicon{line-height:0}.icard .wicon svg{width:25px;height:25px}
+.icard .leaf{font-size:19px;line-height:1}
+.icard .fest{color:#fff;background:var(--accent);font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
+.wdays{display:flex;gap:7px;margin-top:2px}
+.wday{text-align:center}
+.wday .dl{font-size:9px;font-weight:700;color:var(--muted)}
+.wday .di{line-height:0}.wday .di svg{width:16px;height:16px}
+.wday .dr{font-size:9px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clockrow{display:flex;align-items:center;gap:12px;margin-top:12px;padding:2px 4px 0}
+.analog{flex:0 0 74px;line-height:0}
+.clockbox{flex:0 0 auto}
+.clock{font-size:26px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;white-space:nowrap}
+.clock .sec{color:var(--red);font-size:18px}
+.clock .ampm{font-size:11px;font-weight:700;color:var(--muted);margin-left:4px}
+.clocksub{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;white-space:nowrap}
+.cd{flex:1;min-width:0;display:block;border-radius:15px;padding:8px 11px;background:var(--panel);box-shadow:inset 2px 2px 6px rgba(140,120,100,.22);text-align:left}
+.cd .lab{display:block;font-size:12px;margin-bottom:2px;color:#6E6459;font-weight:700;white-space:nowrap}
+.cd .num{font-size:27px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.cd .unit{font-size:13px;font-weight:700}
+.cd .dots{display:flex;gap:4px;margin-top:4px}
+.cd .dots i{width:6px;height:6px;border-radius:50%;background:#D8CFC2}
+.cd .dots i.on{background:var(--red)}
+.cd .hint{font-size:12px;color:var(--muted)}.cd .edit{display:block;margin-top:3px;font-size:11px;color:var(--faint);font-weight:600}.cd .age{font-size:11px;color:var(--muted);font-weight:600}
+.cdedit{display:none;margin-top:10px;border-radius:16px;padding:10px;background:var(--panel);box-shadow:inset 2px 2px 6px rgba(140,120,100,.25)}
 .cdedit.open{display:block}
 .cdedit .row{display:flex;gap:7px;align-items:center;margin-bottom:6px}
-.cdedit input{border:none;outline:none;background:#EDF2F9;border-radius:9px;padding:7px 9px;font-size:14px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}
+.cdedit input,.add input,.menu input[type=text]{border:none;outline:none;background:#FFFDF9;border-radius:9px;padding:7px 9px;font-size:14px;color:var(--ink);box-shadow:inset 2px 2px 4px rgba(140,120,100,.25)}
 .cdedit input[type=text]{flex:1;min-width:0}
-.cdedit button{height:33px;padding:0 12px;border-radius:11px;font-size:14px;font-weight:700;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
+.cdedit button{height:33px;padding:0 12px;border-radius:11px;font-size:14px;font-weight:700;background:#F6F0E8;box-shadow:2px 2px 5px rgba(140,120,100,.3),-2px -2px 5px #FFFDF8}
 .cdedit .save{color:var(--accent)}
-.cdedit .delcd{color:var(--muted)}
+.cdedit .opts{display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:13px;margin-bottom:6px}
+.cdedit .opts label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.cdedit .opts input[type=number]{width:92px}
+.cdedit input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 .cdedit .cdlist{font-size:13px;color:var(--muted)}
-.cdedit .cdprev{font-size:14px;font-weight:700;color:var(--text);min-height:18px}
+.cdedit .cdlist div{display:flex;justify-content:space-between;padding:3px 0}
+.cdedit .cdlist button{height:auto;padding:2px 8px;box-shadow:none;background:transparent;color:var(--muted)}
+.cdedit .cdprev{font-size:14px;font-weight:700;min-height:18px}
 .cdedit .cdprev b{color:var(--accent);font-size:20px}
-.cdedit .cdprev.err{color:#D64545;font-weight:600}
+.cdedit .cdprev.err{color:#D64545}
 .cdedit .cdhint{font-size:12px;color:var(--muted)}
 .cdedit input[type=date]{width:132px}
-.cdedit .festbtns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.cdedit .festbtns button{height:26px;padding:0 9px;border-radius:15px;font-size:13px;font-weight:600;color:var(--text)}.cdedit .festbtns button:active{color:var(--accent);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}.cdedit .cdlist div{display:flex;justify-content:space-between;padding:3px 0}
-.cdedit .cdlist button{height:auto;padding:2px 8px;box-shadow:none;background:transparent;color:var(--muted)}
-.sched{margin-top:10px;display:flex;align-items:stretch;gap:9px}
-.list{flex:1;min-height:52px;border-radius:15px;padding:9px 11px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);transition:opacity .25s}
+.cdedit .festbtns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.cdedit .festbtns button{height:26px;padding:0 9px;border-radius:15px;font-size:13px;font-weight:600}
+.sched{margin-top:11px;display:flex;align-items:stretch;gap:9px}
+.list{flex:1;min-height:50px;border-radius:16px;padding:8px 12px;background:var(--panel);box-shadow:inset 2px 2px 6px rgba(140,120,100,.2);transition:opacity .25s}
 .list.fade{opacity:0}
-.item{display:flex;align-items:center;gap:8px;padding:3px 0;border-left:3px solid var(--accent);padding-left:8px;margin-bottom:4px}
-.item .t{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.item .x{flex:1;font-size:14px;color:var(--text);word-break:break-all}
-.item .del{background:transparent;color:var(--muted);font-size:15px;padding:2px 4px}
-.empty{font-size:13px;color:var(--muted);padding:5px 2px}
-.plus{width:46px;min-height:52px;border-radius:15px;font-size:24px;font-weight:300;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);align-self:center;height:46px}
-.plus:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
-.add{display:none;margin-top:9px;border-radius:14px;padding:9px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.item{display:flex;align-items:center;gap:8px;padding:3px 0}
+.item .cdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.item .t{font-size:13px;font-weight:700;color:#6E6459;font-variant-numeric:tabular-nums}
+.item .x{flex:1;font-size:14px;word-break:break-all}
+.item .del{background:transparent;color:var(--faint);font-size:15px;padding:2px 4px}
+.empty{font-size:13px;color:var(--muted);padding:6px 2px}
+.plus{width:46px;border-radius:16px;font-size:24px;font-weight:300;color:var(--accent);background:var(--card);box-shadow:3px 3px 8px rgba(140,120,100,.3),-3px -3px 8px #FFFDF8;align-self:center;height:46px}
+.add{display:none;margin-top:9px;border-radius:16px;padding:9px;background:var(--panel);box-shadow:inset 2px 2px 6px rgba(140,120,100,.25)}
 .add.open{display:flex;gap:6px;align-items:center}
-.add input{border:none;outline:none;background:#EDF2F9;border-radius:9px;padding:7px 9px;font-size:14px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}
 .add input[type=time]{width:104px}
 .add input[type=text]{flex:1;min-width:0}
-.add .ok{width:38px;height:33px;border-radius:12px;color:var(--accent);font-weight:800;font-size:15px;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
+.add .ok{width:38px;height:33px;border-radius:12px;color:var(--accent);font-weight:800;font-size:15px;background:#F6F0E8;box-shadow:2px 2px 5px rgba(140,120,100,.3),-2px -2px 5px #FFFDF8}
 </style></head>
 <body><div class="stage"><div class="card">
   <div class="top drag">
-    <div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div>
-    <div class="topbtns"><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="关闭">✕</button></div>
+    <div class="title"><div class="t1"><span class="dot"></span>日历</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天">2026年12月</div></div>
+    <div class="topbtns"><div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div><button class="gear" id="gear" title="设置">⚙</button><button class="close" id="btnClose" title="关闭">✕</button></div>
   </div>
   <div class="menu" id="menu">
     <div class="row"><span>窗口置顶</span><input type="checkbox" id="chkTop" checked></div>
     <div class="row"><span>点击音效</span><input type="checkbox" id="chkSound" checked></div>
     <div class="row"><span>透明度</span><input type="range" id="rngOp" min="50" max="100" value="100"></div>
-    <div class="row"><span>天气城市</span><span><input type="text" id="inCity" placeholder="如 株洲" style="width:76px;border:none;outline:none;background:#EDF2F9;border-radius:8px;padding:5px 7px;font-size:13px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)"> <button id="btnCity" style="padding:5px 9px;border-radius:8px;font-size:13px;font-weight:700;color:var(--accent);box-shadow:2px 2px 5px var(--dark),-2px -2px 5px var(--light)">设定</button></span></div>
+    <div class="row"><span>天气城市</span><span><input type="text" id="inCity" placeholder="如 株洲" style="width:76px;padding:5px 7px;font-size:13px"> <button id="btnCity" style="padding:5px 9px;border-radius:8px;font-size:13px;font-weight:700;color:var(--accent);background:#F6F0E8;box-shadow:2px 2px 5px rgba(140,120,100,.3)">设定</button></span></div>
     <div class="row"><span>城市留空点设定=自动定位；滚轮翻页，点年月回今天，✕关闭</span></div>
   </div>
-  <div class="head drag">
-    <div class="big" id="big">27</div>
-    <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天" style="cursor:pointer">2026年12月</div></div>
-    <button class="weather" id="weather" title="点击刷新天气"><div class="wmsg">➤ 定位中…</div></button>
+  <div class="calpanel">
+    <div class="week" id="week"></div>
+    <div class="month" id="month">
+      <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
   </div>
-  <div class="clockrow"><div class="clock" id="clock">--:--<span class="sec">:--</span></div><div class="lunar" id="lunar"></div></div>
-  <div class="week" id="week"></div>
-  <div class="month" id="month">
-    <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
-    <div class="mgrid" id="mgrid"></div>
+  <div class="cards">
+    <button class="icard" id="weather" title="点击刷新天气"><div class="sub">➤ 定位中…</div></button>
+    <div class="icard" id="lunar"></div>
+    <div class="icard" id="termCard"></div>
   </div>
-  <button class="cd" id="cdBar" title="点击切换，右键/长按编辑"></button>
+  <div class="clockrow">
+    <div class="analog"><svg width="74" height="74" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#FBF8F3" stroke="#E0D5C6" stroke-width="2"/><g stroke="#B9AEA1" stroke-width="2.5" stroke-linecap="round"><path d="M50 9v7M50 84v7M9 50h7M84 50h7"/></g><g stroke="#D8CFC2" stroke-width="2" stroke-linecap="round"><path d="M70 15l-3 6M85 30l-6 3M85 70l-6-3M70 85l-3-6M30 85l3-6M15 70l6-3M15 30l6 3M30 15l3 6"/></g><line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#2B2622" stroke-width="5" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="16" stroke="#2B2622" stroke-width="3.5" stroke-linecap="round"/><line id="sh" x1="50" y1="56" x2="50" y2="13" stroke="#D64545" stroke-width="1.8" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#2B2622"/></svg></div>
+    <div class="clockbox"><div class="clock" id="clock">--:--<span class="sec">:--</span></div><div class="clocksub" id="clockSub"></div></div>
+    <button class="cd" id="cdBar" title="点击切换，右键/长按编辑"></button>
+  </div>
   <div class="cdedit" id="cdEdit">
     <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:3px">自定义倒计时</div>
     <div class="cdhint" style="margin-bottom:6px">名称随便输（如：妈妈生日），日期直接打字，生日勾「每年重复」</div>
@@ -282,17 +279,24 @@ function cellSub(d){
 }
 
 function render(fade){
-  const big=document.getElementById('big'), list=document.getElementById('list'), lunarEl=document.getElementById('lunar');
+  const list=document.getElementById('list'), lunarEl=document.getElementById('lunar');
   const draw=()=>{
-    big.textContent=sel.getDate();
-    document.getElementById('wd').textContent=WD[sel.getDay()];
-    document.getElementById('ym').textContent=sel.getFullYear()+'年'+(sel.getMonth()+1)+'月';
+    document.getElementById('ym').textContent=cursor.getFullYear()+'年'+(cursor.getMonth()+1)+'月';
     const lu=lunarOf(sel), fests=festOf(sel);
-    lunarEl.innerHTML='农历 <b>'+lu.name+'</b>'+fests.map(f=>'<span class="fest">'+f+'</span>').join('');
+    lunarEl.innerHTML='<div class="lab">农历</div><div class="big2">'+(lu.leap?'闰':'')+LM[lu.m-1]+'<br>'+LD[lu.day-1]+'</div>'+(fests.length?'<span class="fest">'+fests[0]+'</span>':'<div class="sub">'+WD[sel.getDay()]+'</div>');
+    renderTerm();
     renderWeek(); renderMonth(); renderList();
-    big.classList.remove('fade'); list.classList.remove('fade'); lunarEl.classList.remove('fade');
+    list.classList.remove('fade');
   };
-  if(fade){ big.classList.add('fade'); list.classList.add('fade'); lunarEl.classList.add('fade'); setTimeout(draw,180); } else draw();
+  if(fade){ list.classList.add('fade'); setTimeout(draw,180); } else draw();
+}
+function renderTerm(){
+  const el=document.getElementById('termCard');
+  for(let i=0;i<400;i++){
+    const d=new Date(sel); d.setDate(d.getDate()+i);
+    const t=termOf(d);
+    if(t){ el.innerHTML='<div class="leaf"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16z" fill="#5FAE4E"/><path d="M4 20C8 14 13 9 19 5" stroke="#3E7D33" stroke-width="1.6" fill="none"/></svg></div><div class="lab">节气</div><div class="big2">'+t+'</div><div class="sub">'+(i===0?'就是今天':i+'天后 · '+(d.getMonth()+1)+'月'+d.getDate()+'日')+'</div>'; return; }
+  }
 }
 function renderWeek(){
   const box=document.getElementById('week'); box.innerHTML='';
@@ -329,7 +333,7 @@ function renderList(){
   if(!items.length){ list.innerHTML='<div class="empty">这天暂无日程，点 + 添加</div>'; return; }
   items.forEach(it=>{
     const row=document.createElement('div'); row.className='item';
-    row.innerHTML='<span class="t"></span><span class="x"></span><button class="del" title="删除">×</button>';
+    row.innerHTML='<span class="cdot" style="background:'+['#D64545','#3FA46A','#E8A13A','#4A7FD4'][items.indexOf(it)%4]+'"></span><span class="t"></span><span class="x"></span><button class="del" title="删除">×</button>';
     row.querySelector('.t').textContent=it.time;
     row.querySelector('.x').textContent=it.text;
     row.querySelector('.del').onclick=()=>{ playClick('del');
@@ -394,7 +398,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?618:420)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?708:514)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function cdEffective(c){
   const today=new Date(); today.setHours(0,0,0,0);
@@ -567,11 +571,10 @@ function showWeather(w){
     days='<div class="wdays">'+w.daily.slice(0,3).map((d,i)=>{
       const dt=new Date(d.date+'T12:00:00');
       const lab=i===0?'明天':'周'+WS[dt.getDay()];
-      const dm=WMO[d.code]||['🌡️',''];
       return '<div class="wday"><div class="dl">'+lab+'</div><div class="di">'+wIcon(d.code)+'</div><div class="dr">'+Math.round(d.min)+'/'+Math.round(d.max)+'°</div></div>';
     }).join('')+'</div>';
   }
-  el.innerHTML='<div class="wtop"><div class="wtemp">'+Math.round(w.temp)+'°</div><div><div class="wloc"><i>➤</i> '+loc+'</div><div class="wcond">'+m[1]+'</div></div><div class="wicon">'+wIcon(w.code)+'</div></div>'+days;
+  el.innerHTML='<div class="wicon">'+wIcon(w.code)+'</div><div class="big2">'+Math.round(w.temp)+'°</div><div class="sub">'+m[1]+' · '+loc+'</div>'+days;
   el.title=loc+' '+m[1]+' '+w.temp+'°C，点击刷新';
 }
 function fetchJson(url,ms){
@@ -594,7 +597,7 @@ async function loadWeather(force){
   }catch(e){}
   weatherBusy=true;
   const el=document.getElementById('weather');
-  if(!localStorage.getItem('cal-widget-weather')) el.innerHTML='<div class="wmsg">➤ 定位中… 天气加载中</div>';
+  if(!localStorage.getItem('cal-widget-weather')) el.innerHTML='<div class="sub">➤ 定位中…</div>';
   try{
     const loc=await locate();
     const d=await fetchJson('https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto');
@@ -603,7 +606,7 @@ async function loadWeather(force){
     localStorage.setItem('cal-widget-weather',JSON.stringify(w));
     showWeather(w);
   }catch(e){
-    el.innerHTML='<div class="wmsg">➤ 定位失败，点我重试</div>';
+    el.innerHTML='<div class="sub">➤ 定位失败，点我重试</div>';
   }
   weatherBusy=false;
 }
@@ -617,12 +620,17 @@ document.getElementById('btnCity').onclick=async()=>{
     const r=d.results&&d.results[0]; if(!r) throw new Error('no city');
     localStorage.setItem('cal-widget-city',JSON.stringify({city:r.name,lat:r.latitude,lon:r.longitude}));
     localStorage.removeItem('cal-widget-weather'); loadWeather(true);
-  }catch(e){ document.getElementById('weather').innerHTML='<div class="wmsg">➤ 城市没找到，换个写法重试</div>'; }
+  }catch(e){ document.getElementById('weather').innerHTML='<div class="sub">➤ 城市没找到</div>'; }
 };
 document.getElementById('weather').onclick=()=>{ playClick('toggle'); loadWeather(true); };
 if(!location.search.includes('weather=demo')) loadWeather(false);
 setInterval(()=>{if(!location.search.includes('weather=demo'))loadWeather(false);},30*60*1000); //(()=>loadWeather(false),30*60*1000);
-function tickClock(){ const n=new Date(),p=v=>String(v).padStart(2,'0'); document.getElementById('clock').innerHTML=p(n.getHours())+':'+p(n.getMinutes())+'<span class="sec">:'+p(n.getSeconds())+'</span><span class="ampm">'+(n.getHours()<12?'上午':'下午')+'</span>'; }
+function tickClock(){ const n=new Date(),p=v=>String(v).padStart(2,'0');
+  document.getElementById('clock').innerHTML=p(n.getHours())+':'+p(n.getMinutes())+'<span class="sec">:'+p(n.getSeconds())+'</span><span class="ampm">'+(n.getHours()<12?'上午':'下午')+'</span>';
+  document.getElementById('clockSub').textContent=(n.getMonth()+1)+'月'+n.getDate()+'日 '+WD[n.getDay()];
+  const set=(id,deg)=>{const e=document.getElementById(id); if(e)e.setAttribute('transform','rotate('+deg+' 50 50)');};
+  set('sh',n.getSeconds()*6); set('mh',n.getMinutes()*6+n.getSeconds()*.1); set('hh',(n.getHours()%12)*30+n.getMinutes()*.5);
+}
 tickClock(); setInterval(tickClock,1000);
 const _q=new URLSearchParams(location.search); if(_q.get('weather')==='demo'){showWeather({city:'株洲',temp:7,code:0,daily:[{date:'2026-12-28',code:3,max:14,min:1},{date:'2026-12-29',code:3,max:16,min:2},{date:'2026-12-30',code:3,max:16,min:7}]});} if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month'); if(_q.get('cd')==='demo'&&!cds.length){cds=[{name:'元旦',date:'2027-01-01'},{name:'春节',date:'2027-02-05'}];cdIdx=0;renderCd();} if(_q.get('cd')==='edit2029'){openCdEdit();document.getElementById('cdName').value='2029元旦';document.getElementById('cdDateText').value='2029-01-01';updateCdPreview();} if(_q.get('cd')==='fest'){openCdEdit();document.getElementById('cdName').value='春节';document.getElementById('cdDateText').value=nextHoliday(HOLIDAYS[2]);updateCdPreview();} if(_q.get('cd')==='birthday1980'){openCdEdit();document.getElementById('cdName').value='生日';document.getElementById('cdDateText').value='1980-1218';updateCdPreview();} if(_q.get('cd')==='birthday'){openCdEdit();document.getElementById('cdName').value='妈妈生日';document.getElementById('cdDateText').value='2027-03-15';document.getElementById('cdRepeat').checked=true;document.getElementById('cdBirthYear').value='1967';updateCdPreview();} if(_q.get('cd')==='edit'){if(!cds.length)cds=[{name:'元旦',date:'2027-01-01'}];renderCd();openCdEdit();}
 </script></body></html>
