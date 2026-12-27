@@ -45,7 +45,11 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .meta{flex:0 0 62px}
 .meta .wd{font-size:16px;white-space:nowrap;font-weight:700;color:var(--text)}
 .meta .ym{font-size:11px;white-space:nowrap;color:var(--muted);margin-top:2px}
-.lunar{display:flex;align-items:center;gap:7px;margin:6px 2px 0;font-size:14px;color:var(--muted);font-weight:600;transition:opacity .25s}
+.clockrow{display:flex;align-items:baseline;gap:10px;margin:5px 2px 0}
+.clock{font-size:25px;line-height:1;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:1px;white-space:nowrap}
+.clock .sec{color:var(--accent);font-size:18px}
+.clock .ampm{font-size:11px;font-weight:700;color:var(--muted);margin-left:5px;letter-spacing:0}
+.lunar{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;color:var(--muted);font-weight:600;transition:opacity .25s}
 .lunar.fade{opacity:0}
 .lunar b{color:var(--text)}
 .lunar .fest{color:#fff;background:var(--accent);font-size:12px;font-weight:700;padding:3px 10px;border-radius:11px;box-shadow:2px 2px 5px var(--dark)}
@@ -137,7 +141,7 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
     <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天" style="cursor:pointer">2026年12月</div></div>
     <button class="weather" id="weather" title="点击刷新天气"><div class="wmsg">➤ 定位中…</div></button>
   </div>
-  <div class="lunar" id="lunar"></div>
+  <div class="clockrow"><div class="clock" id="clock">--:--<span class="sec">:--</span></div><div class="lunar" id="lunar"></div></div>
   <div class="week" id="week"></div>
   <div class="month" id="month">
     <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
@@ -390,7 +394,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?610:412)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?618:420)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function cdEffective(c){
   const today=new Date(); today.setHours(0,0,0,0);
@@ -618,5 +622,7 @@ document.getElementById('btnCity').onclick=async()=>{
 document.getElementById('weather').onclick=()=>{ playClick('toggle'); loadWeather(true); };
 if(!location.search.includes('weather=demo')) loadWeather(false);
 setInterval(()=>{if(!location.search.includes('weather=demo'))loadWeather(false);},30*60*1000); //(()=>loadWeather(false),30*60*1000);
+function tickClock(){ const n=new Date(),p=v=>String(v).padStart(2,'0'); document.getElementById('clock').innerHTML=p(n.getHours())+':'+p(n.getMinutes())+'<span class="sec">:'+p(n.getSeconds())+'</span><span class="ampm">'+(n.getHours()<12?'上午':'下午')+'</span>'; }
+tickClock(); setInterval(tickClock,1000);
 const _q=new URLSearchParams(location.search); if(_q.get('weather')==='demo'){showWeather({city:'株洲',temp:7,code:0,daily:[{date:'2026-12-28',code:3,max:14,min:1},{date:'2026-12-29',code:3,max:16,min:2},{date:'2026-12-30',code:3,max:16,min:7}]});} if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month'); if(_q.get('cd')==='demo'&&!cds.length){cds=[{name:'元旦',date:'2027-01-01'},{name:'春节',date:'2027-02-05'}];cdIdx=0;renderCd();} if(_q.get('cd')==='edit2029'){openCdEdit();document.getElementById('cdName').value='2029元旦';document.getElementById('cdDateText').value='2029-01-01';updateCdPreview();} if(_q.get('cd')==='fest'){openCdEdit();document.getElementById('cdName').value='春节';document.getElementById('cdDateText').value=nextHoliday(HOLIDAYS[2]);updateCdPreview();} if(_q.get('cd')==='birthday1980'){openCdEdit();document.getElementById('cdName').value='生日';document.getElementById('cdDateText').value='1980-1218';updateCdPreview();} if(_q.get('cd')==='birthday'){openCdEdit();document.getElementById('cdName').value='妈妈生日';document.getElementById('cdDateText').value='2027-03-15';document.getElementById('cdRepeat').checked=true;document.getElementById('cdBirthYear').value='1967';updateCdPreview();} if(_q.get('cd')==='edit'){if(!cds.length)cds=[{name:'元旦',date:'2027-01-01'}];renderCd();openCdEdit();}
 </script></body></html>

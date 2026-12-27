@@ -3,7 +3,7 @@ const path = require('path');
 let win;
 function create() {
   win = new BrowserWindow({
-    width: 380, height: 412, frame: false, transparent: true,
+    width: 380, height: 420, frame: false, transparent: true,
     alwaysOnTop: true, resizable: false, skipTaskbar: false,
     webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
