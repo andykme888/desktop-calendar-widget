@@ -58,7 +58,26 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .cell.has .dot{visibility:visible}
 .cell.sel{background:#F2F6FC;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
 .cell.today{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
-.sched{margin-top:18px;display:flex;align-items:stretch;gap:12px}
+.cd{margin-top:16px;width:100%;display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 16px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);text-align:left}
+.cd .lab{font-size:14px;color:var(--text);font-weight:600}
+.cd .num{font-size:30px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.cd .unit{font-size:14px;color:var(--text);font-weight:600}
+.cd .dots{margin-left:auto;display:flex;gap:5px}
+.cd .dots i{width:6px;height:6px;border-radius:50%;background:#C6CFDB}
+.cd .dots i.on{background:var(--accent)}
+.cd .hint{font-size:13px;color:var(--muted)}
+.cdedit{display:none;margin-top:12px;border-radius:16px;padding:12px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.cdedit.open{display:block}
+.cdedit .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.cdedit input{border:none;outline:none;background:#EDF2F9;border-radius:10px;padding:9px 10px;font-size:14px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}
+.cdedit input[type=text]{flex:1;min-width:0}
+.cdedit button{height:38px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
+.cdedit .save{color:var(--accent)}
+.cdedit .delcd{color:var(--muted)}
+.cdedit .cdlist{font-size:13px;color:var(--muted)}
+.cdedit .cdlist div{display:flex;justify-content:space-between;padding:4px 0}
+.cdedit .cdlist button{height:auto;padding:2px 8px;box-shadow:none;background:transparent;color:var(--muted)}
+.sched{margin-top:14px;display:flex;align-items:stretch;gap:12px}
 .list{flex:1;min-height:64px;border-radius:18px;padding:12px 14px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);transition:opacity .25s}
 .list.fade{opacity:0}
 .item{display:flex;align-items:center;gap:10px;padding:5px 0;border-left:3px solid var(--accent);padding-left:10px;margin-bottom:6px}
@@ -96,6 +115,12 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
   <div class="month" id="month">
     <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
     <div class="mgrid" id="mgrid"></div>
+  </div>
+  <button class="cd" id="cdBar" title="点击切换，右键/长按编辑"></button>
+  <div class="cdedit" id="cdEdit">
+    <div class="row"><input type="text" id="cdName" placeholder="名称，如：元旦" maxlength="12"><input type="date" id="cdDate"></div>
+    <div class="row"><button class="save" id="cdSave">保存倒计时</button><button class="delcd" id="cdClose">关闭</button></div>
+    <div class="cdlist" id="cdList"></div>
   </div>
   <div class="sched">
     <div class="list" id="list"></div>
@@ -265,7 +290,7 @@ function setMode(m){
   document.getElementById('btnWeek').className=m==='week'?'on':'';
   document.getElementById('btnMonth').className=m==='month'?'on':'';
   render(false);
-  if(ipc) ipc.send('resize', (m==='month'?665:425)+(document.getElementById('menu').classList.contains('open')?120:0));
+  sendResize();
 }
 document.getElementById('btnWeek').onclick=()=>{ playClick('toggle'); setMode('week'); };
 document.getElementById('btnMonth').onclick=()=>{ playClick('toggle'); setMode('month'); };
@@ -284,7 +309,7 @@ function addItem(){
 }
 document.getElementById('btnAdd').onclick=addItem;
 document.getElementById('inText').addEventListener('keydown',e=>{ if(e.key==='Enter') addItem(); });
-document.getElementById('gear').onclick=()=>{ playClick('gear'); const m=document.getElementById('menu'); m.className='menu'+(m.classList.contains('open')?'':' open'); if(ipc) ipc.send('resize',(mode==='month'?665:425)+(m.classList.contains('open')?120:0)); };
+document.getElementById('gear').onclick=()=>{ playClick('gear'); const m=document.getElementById('menu'); m.className='menu'+(m.classList.contains('open')?'':' open'); sendResize(); };
 const _chkSound=document.getElementById('chkSound'); _chkSound.checked=soundOn;
 _chkSound.onchange=e=>{ soundOn=e.target.checked; localStorage.setItem('cal-widget-sound', soundOn?'1':'0'); if(soundOn) playClick('toggle'); };
 document.getElementById('chkTop').onchange=e=>{ if(ipc) ipc.send('set-top',e.target.checked); };
@@ -306,6 +331,43 @@ function checkRemind(){
 }
 if(window.Notification && Notification.permission==='default') Notification.requestPermission();
 setInterval(checkRemind,20000); checkRemind();
+
+// 自定义倒计时
+let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
+let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
+function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?725:485)+(document.getElementById('menu').classList.contains('open')?120:0)+(document.getElementById('cdEdit').classList.contains('open')?190:0)); }
+function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
+function renderCd(){
+  const bar=document.getElementById('cdBar');
+  if(!cds.length){ bar.innerHTML='<span class="hint">点此添加倒计时，如：距元旦还有几天</span>'; return; }
+  if(cdIdx>=cds.length) cdIdx=0;
+  const c=cds[cdIdx], n=cdDays(c.date);
+  let mid;
+  if(n>0) mid='<span class="lab">距 '+escapeHtml(c.name)+' 还有</span><span class="num">'+n+'</span><span class="unit">天</span>';
+  else if(n===0) mid='<span class="lab">'+escapeHtml(c.name)+'</span><span class="num">就是今天</span>';
+  else mid='<span class="lab">'+escapeHtml(c.name)+' 已过</span><span class="num">'+(-n)+'</span><span class="unit">天</span>';
+  bar.innerHTML=mid+(cds.length>1?'<span class="dots">'+cds.map((_,i)=>'<i class="'+(i===cdIdx?'on':'')+'"></i>').join('')+'</span>':'');
+  const list=document.getElementById('cdList');
+  list.innerHTML=cds.map((x,i)=>'<div><span>'+escapeHtml(x.name)+' · '+x.date+'（'+(cdDays(x.date)>=0?'还有'+cdDays(x.date)+'天':'已过'+(-cdDays(x.date))+'天')+'）</span><button data-i="'+i+'">删除</button></div>').join('');
+  list.querySelectorAll('button').forEach(b=>b.onclick=()=>{ playClick('del'); cds.splice(parseInt(b.dataset.i),1); if(cdIdx>=cds.length)cdIdx=0; saveCds(); renderCd(); });
+}
+function escapeHtml(x){ const d=document.createElement('div'); d.textContent=x; return d.innerHTML; }
+let cdTimer=null;
+document.getElementById('cdBar').addEventListener('pointerdown',()=>{ cdTimer=setTimeout(()=>{ cdTimer=null; openCdEdit(); },550); });
+document.getElementById('cdBar').addEventListener('pointerup',()=>{ if(cdTimer){ clearTimeout(cdTimer); cdTimer=null; playClick('toggle');
+  if(!cds.length){ openCdEdit(); } else if(cds.length>1){ cdIdx=(cdIdx+1)%cds.length; saveCds(); renderCd(); } else { openCdEdit(); } } });
+document.getElementById('cdBar').addEventListener('contextmenu',e=>{ e.preventDefault(); openCdEdit(); });
+function openCdEdit(){ playClick('gear'); document.getElementById('cdEdit').className='cdedit open';
+  if(!document.getElementById('cdDate').value) document.getElementById('cdDate').value=key(new Date(Date.now()+86400000*7));
+  renderCd(); sendResize(); }
+document.getElementById('cdClose').onclick=()=>{ playClick('toggle'); document.getElementById('cdEdit').className='cdedit'; sendResize(); };
+document.getElementById('cdSave').onclick=()=>{ const name=document.getElementById('cdName').value.trim(), date=document.getElementById('cdDate').value;
+  if(!name||!date) return; playClick('ok');
+  const ex=cds.findIndex(x=>x.name===name);
+  if(ex>=0){ cds[ex].date=date; cdIdx=ex; } else { cds.push({name,date}); cdIdx=cds.length-1; }
+  saveCds(); document.getElementById('cdName').value=''; renderCd(); };
+renderCd();
 render(false);
-const _q=new URLSearchParams(location.search); if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month');
+const _q=new URLSearchParams(location.search); if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month'); if(_q.get('cd')==='demo'&&!cds.length){cds=[{name:'元旦',date:'2027-01-01'},{name:'春节',date:'2027-02-05'}];cdIdx=0;renderCd();} if(_q.get('cd')==='edit'){if(!cds.length)cds=[{name:'元旦',date:'2027-01-01'}];renderCd();openCdEdit();}
 </script></body></html>
