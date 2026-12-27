@@ -6,7 +6,7 @@ function toggleWin() { if (!win) return; if (win.isVisible()) win.hide(); else {
 function create() {
   win = new BrowserWindow({
     width: 400, height: 514, frame: false, transparent: true,
-    alwaysOnTop: true, resizable: false, skipTaskbar: true,
+    alwaysOnTop: true, resizable: false, skipTaskbar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
   win.loadFile(path.join(__dirname, 'index.html'));
@@ -38,4 +38,4 @@ ipcMain.on('hide', () => { if (win) win.hide(); });
 ipcMain.on('quit', () => { quitting = true; app.quit(); });
 ipcMain.handle('get-login-item', () => { try { return app.getLoginItemSettings({ path: process.execPath }).openAtLogin; } catch (_) { return false; } });
 ipcMain.handle('set-login-item', (e, v) => { try { app.setLoginItemSettings({ openAtLogin: !!v, path: process.execPath }); return app.getLoginItemSettings({ path: process.execPath }).openAtLogin; } catch (_) { return false; } });
-ipcMain.on('notify', (e, title, body) => { try { const n = new Notification({ title, body, silent: false, timeoutType: 'never', urgency: 'critical' }); n.on('click', () => { if (win) { win.show(); win.focus(); } }); n.show(); if (win) { win.show(); win.flashFrame(true); setTimeout(() => win.flashFrame(false), 3000); } } catch (_) {} });
+ipcMain.on('notify', (e, title, body) => { try { const n = new Notification({ title, body, icon: path.join(__dirname, 'icon.png'), silent: false, timeoutType: 'never', urgency: 'critical' }); n.on('click', () => { if (win) { win.show(); win.focus(); } }); n.show(); if (win) { win.show(); win.flashFrame(true); setTimeout(() => win.flashFrame(false), 3000); } } catch (_) {} });
