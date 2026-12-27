@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>桌面日历</title>
+<style>
+:root{--bg:#E4EBF5;--light:#FFFFFF;--dark:#AEB7C2;--accent:#FF7A00;--text:#3A4452;--muted:#8A95A5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+body{background:transparent;overflow:hidden}
+.stage{width:388px;padding:14px;background:transparent}
+.card{background:linear-gradient(145deg,#EDF2F9,#DCE5F0);border-radius:28px;padding:22px 22px 20px;box-shadow:0 6px 18px rgba(60,50,90,.28);transition:all .45s cubic-bezier(.22,1,.36,1)}
+.drag{-webkit-app-region:drag}
+button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg);color:var(--text)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.toggle{display:flex;width:132px;height:38px;border-radius:19px;padding:4px;position:relative;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.toggle .pill{position:absolute;top:4px;left:4px;width:62px;height:30px;border-radius:15px;background:#F2F6FC;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.toggle.is-month .pill{transform:translateX(62px)}
+.toggle button{flex:1;position:relative;z-index:1;background:transparent;font-size:14px;font-weight:600;color:var(--muted);transition:color .3s}
+.toggle button.on{color:var(--accent)}
+.gear{width:42px;height:42px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center}
+.gear:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.menu{display:none;margin-top:12px;border-radius:16px;padding:12px 14px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);font-size:13px;color:var(--text)}
+.menu.open{display:block}
+.menu .row{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.menu input[type=range]{width:130px;accent-color:var(--accent)}
+.menu .quit{color:var(--accent);font-weight:700;background:transparent;font-size:13px}
+.head{display:flex;align-items:flex-end;gap:16px;margin:20px 2px 6px}
+.big{font-size:76px;line-height:.95;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;transition:opacity .25s,transform .25s}
+.big.fade{opacity:0;transform:translateY(6px)}
+.meta{padding-bottom:8px}
+.meta .wd{font-size:20px;font-weight:700;color:var(--text)}
+.meta .ym{font-size:14px;color:var(--muted);margin-top:3px}
+.lunar{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:15px;color:var(--muted);font-weight:600;transition:opacity .25s}
+.lunar.fade{opacity:0}
+.lunar b{color:var(--text)}
+.lunar .fest{color:#fff;background:var(--accent);font-size:12px;font-weight:700;padding:3px 10px;border-radius:11px;box-shadow:2px 2px 5px var(--dark)}
+.day .lu,.cell .lu{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px;line-height:1.1}
+.day .lu.f,.cell .lu.f{color:var(--accent)}
+.nav{display:flex;gap:8px;margin-left:auto;padding-bottom:8px}
+.nav button{width:32px;height:32px;border-radius:50%;font-size:15px;color:var(--muted);box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
+.week{display:flex;justify-content:space-between;margin-top:14px;position:relative}
+.day{width:42px;text-align:center;padding:8px 0 7px;border-radius:14px;position:relative;transition:all .3s;background:transparent}
+.day .w{font-size:12px;color:var(--muted);font-weight:600}
+.day .w.we{color:var(--accent)}
+.day .d{font-size:17px;font-weight:700;color:var(--text);margin-top:4px;font-variant-numeric:tabular-nums}
+.day .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:4px auto 0;visibility:hidden}
+.day.has .dot{visibility:visible}
+.day.sel{background:#F2F6FC;box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.day.sel .d{color:var(--accent)}
+.day.today .d{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.month{display:none;margin-top:14px}
+.month.open{display:block;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mhead,.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.mhead span{font-size:12px;color:var(--muted);font-weight:600;padding:4px 0}
+.mhead span.we{color:var(--accent)}
+.cell{height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--text);background:transparent;position:relative;transition:all .25s;font-variant-numeric:tabular-nums}
+.cell.dim{color:#B9C2CF}
+.cell .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);visibility:hidden;margin-top:2px}
+.cell.has .dot{visibility:visible}
+.cell.sel{background:#F2F6FC;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light)}
+.cell.today{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.sched{margin-top:18px;display:flex;align-items:stretch;gap:12px}
+.list{flex:1;min-height:64px;border-radius:18px;padding:12px 14px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);transition:opacity .25s}
+.list.fade{opacity:0}
+.item{display:flex;align-items:center;gap:10px;padding:5px 0;border-left:3px solid var(--accent);padding-left:10px;margin-bottom:6px}
+.item .t{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.item .x{flex:1;font-size:14px;color:var(--text);word-break:break-all}
+.item .del{background:transparent;color:var(--muted);font-size:15px;padding:2px 4px}
+.empty{font-size:13px;color:var(--muted);padding:8px 2px}
+.plus{width:52px;min-height:64px;border-radius:18px;font-size:26px;font-weight:300;color:var(--accent);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);align-self:center;height:52px}
+.plus:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.add{display:none;margin-top:12px;border-radius:16px;padding:12px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
+.add.open{display:flex;gap:8px;align-items:center}
+.add input{border:none;outline:none;background:#EDF2F9;border-radius:10px;padding:9px 10px;font-size:14px;color:var(--text);box-shadow:inset 2px 2px 4px var(--dark),inset -2px -2px 4px var(--light)}
+.add input[type=time]{width:104px}
+.add input[type=text]{flex:1;min-width:0}
+.add .ok{width:40px;height:38px;border-radius:12px;color:var(--accent);font-weight:800;font-size:15px;box-shadow:3px 3px 6px var(--dark),-3px -3px 6px var(--light)}
+</style></head>
+<body><div class="stage"><div class="card">
+  <div class="top drag">
+    <div class="toggle" id="toggle"><div class="pill"></div><button id="btnWeek" class="on">周</button><button id="btnMonth">月</button></div>
+    <button class="gear" id="gear" title="设置">⚙</button>
+  </div>
+  <div class="menu" id="menu">
+    <div class="row"><span>窗口置顶</span><input type="checkbox" id="chkTop" checked></div>
+    <div class="row"><span>点击音效</span><input type="checkbox" id="chkSound" checked></div>
+    <div class="row"><span>透明度</span><input type="range" id="rngOp" min="50" max="100" value="100"></div>
+    <div class="row"><span>拖动顶部空白处移动</span><button class="quit" id="btnQuit">退出</button></div>
+  </div>
+  <div class="head drag">
+    <div class="big" id="big">27</div>
+    <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym">2026年12月</div></div>
+    <div class="nav"><button id="prev">‹</button><button id="next">›</button></div>
+  </div>
+  <div class="lunar" id="lunar"></div>
+  <div class="week" id="week"></div>
+  <div class="month" id="month">
+    <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+  <div class="sched">
+    <div class="list" id="list"></div>
+    <button class="plus" id="plus" title="添加日程">+</button>
+  </div>
+  <div class="add" id="add">
+    <input type="time" id="inTime" value="09:00">
+    <input type="text" id="inText" placeholder="事项，如：开会" maxlength="40">
+    <button class="ok" id="btnAdd">加</button>
+  </div>
+</div></div>
+<script>
+let ipc=null; try{ ipc=require('electron').ipcRenderer; }catch(e){}
+const WD=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+const WS=['日','一','二','三','四','五','六'];
+let mode='week';
+let sel=new Date(); sel.setHours(0,0,0,0);
+let cursor=new Date(sel);
+let data={};
+try{ data=JSON.parse(localStorage.getItem('cal-widget')||'{}'); }catch(e){ data={}; }
+if(!Object.keys(data).length){ const t=key(new Date()); data[t]=[{time:'09:00',text:'示例日程，点 × 可删'}]; save(); }
+function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function save(){ localStorage.setItem('cal-widget',JSON.stringify(data)); }
+function same(a,b){ return key(a)===key(b); }
+function monday(d){ const x=new Date(d); const off=(x.getDay()+6)%7; x.setDate(x.getDate()-off); return x; }
+
+// 点击音效：WebAudio 合成软按键声（离线、无音频文件）
+let soundOn = localStorage.getItem('cal-widget-sound') !== '0';
+let _actx = null;
+function playClick(kind){
+  if(!soundOn) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!_actx) _actx = new AC();
+    if(_actx.state === 'suspended') _actx.resume();
+    const t = _actx.currentTime;
+    // 不同按钮微调音高：日期低沉、切换稍高、+号清脆
+    const base = {date:420, toggle:640, plus:780, gear:560, nav:500, ok:880, del:300}[kind] || 520;
+    // 主体：正弦音高快速下滑 = 实体按键“咔哒”+气泡感
+    const osc = _actx.createOscillator(), g = _actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(120, base*0.42), t+0.07);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.09);
+    osc.connect(g).connect(_actx.destination);
+    osc.start(t); osc.stop(t+0.1);
+    // 轻微噪声触点声，经低通柔化不刺耳
+    const len = Math.floor(_actx.sampleRate*0.02);
+    const buf = _actx.createBuffer(1, len, _actx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i] = (Math.random()*2-1) * (1-i/len);
+    const src = _actx.createBufferSource(); src.buffer = buf;
+    const lp = _actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800;
+    const ng = _actx.createGain(); ng.gain.value = 0.05;
+    src.connect(lp).connect(ng).connect(_actx.destination);
+    src.start(t);
+  }catch(e){}
+}
+
+// 农历+节日+节气（离线：Chromium内置中文历 + 节气近似公式）
+const LM=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+const LD=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+const _lf=new Intl.DateTimeFormat('zh-Hans-CN-u-ca-chinese',{month:'numeric',day:'numeric'});
+const _lfLong=new Intl.DateTimeFormat('zh-Hans-CN-u-ca-chinese',{month:'long'});
+function lunarOf(d){
+  const parts=_lf.formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12));
+  let m=1,day=1;
+  let leap=false; parts.forEach(x=>{ if(x.type==='month'){leap=x.value.indexOf('闰')>=0;m=parseInt(x.value.replace(/[^0-9]/g,''));} if(x.type==='day')day=parseInt(x.value); });
+    return {m,day,leap,name:(leap?'闰':'')+LM[m-1]+LD[day-1],short:day===1?(leap?'闰':'')+LM[m-1]:LD[day-1]};
+}
+const SOLAR_FEST={'1-1':'元旦','2-14':'情人节','3-8':'妇女节','3-12':'植树节','4-1':'愚人节','5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节','8-1':'建军节','9-10':'教师节','10-1':'国庆节','12-25':'圣诞节'};
+const LUNAR_FEST={'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
+// 24节气 21世纪C值 [月,名,C]
+const TERMS=[[1,'小寒',5.4055],[1,'大寒',20.12],[2,'立春',3.87],[2,'雨水',18.73],[3,'惊蛰',5.63],[3,'春分',20.646],[4,'清明',4.81],[4,'谷雨',20.1],[5,'立夏',5.52],[5,'小满',21.04],[6,'芒种',5.678],[6,'夏至',21.37],[7,'小暑',7.108],[7,'大暑',22.83],[8,'立秋',7.5],[8,'处暑',23.13],[9,'白露',7.646],[9,'秋分',23.042],[10,'寒露',8.318],[10,'霜降',23.438],[11,'立冬',7.438],[11,'小雪',22.36],[12,'大雪',7.18],[12,'冬至',21.94]];
+function termOf(d){
+  const Y=d.getFullYear()%100;
+  for(const [m,name,c] of TERMS){
+    if(m!==d.getMonth()+1) continue;
+    const L=Math.floor((m<=2?Y-1:Y)/4);
+    const day=Math.floor(Y*0.2422+c)-L;
+    if(day===d.getDate()) return name;
+  }
+  return '';
+}
+function festOf(d){
+  const out=[];
+  const sf=SOLAR_FEST[(d.getMonth()+1)+'-'+d.getDate()]; if(sf)out.push(sf);
+  const lu=lunarOf(d);
+  if(!lu.leap){ const lf=LUNAR_FEST[lu.m+'-'+lu.day]; if(lf)out.push(lf); }
+  const tmr=new Date(d); tmr.setDate(d.getDate()+1);
+  const nl=lunarOf(tmr);
+  if(nl.m===1&&nl.day===1&&!nl.leap) out.push('除夕');
+  const term=termOf(d); if(term&&out.indexOf(term)<0)out.push(term);
+  return out;
+}
+function cellSub(d){
+  const f=festOf(d);
+  if(f.length) return '<div class="lu f">'+f[0]+'</div>';
+  return '<div class="lu">'+lunarOf(d).short+'</div>';
+}
+
+function render(fade){
+  const big=document.getElementById('big'), list=document.getElementById('list'), lunarEl=document.getElementById('lunar');
+  const draw=()=>{
+    big.textContent=sel.getDate();
+    document.getElementById('wd').textContent=WD[sel.getDay()];
+    document.getElementById('ym').textContent=sel.getFullYear()+'年'+(sel.getMonth()+1)+'月';
+    const lu=lunarOf(sel), fests=festOf(sel);
+    lunarEl.innerHTML='农历 <b>'+lu.name+'</b>'+fests.map(f=>'<span class="fest">'+f+'</span>').join('');
+    renderWeek(); renderMonth(); renderList();
+    big.classList.remove('fade'); list.classList.remove('fade'); lunarEl.classList.remove('fade');
+  };
+  if(fade){ big.classList.add('fade'); list.classList.add('fade'); lunarEl.classList.add('fade'); setTimeout(draw,180); } else draw();
+}
+function renderWeek(){
+  const box=document.getElementById('week'); box.innerHTML='';
+  box.style.display = mode==='week' ? 'flex' : 'none';
+  const mon=monday(cursor), today=new Date();
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const el=document.createElement('button');
+    el.className='day'+(same(d,sel)?' sel':'')+(same(d,today)?' today':'')+((data[key(d)]||[]).length?' has':'');
+    el.innerHTML='<div class="w'+((d.getDay()===0||d.getDay()===6)?' we':'')+'">'+WS[d.getDay()]+'</div><div class="d">'+d.getDate()+'</div>'+cellSub(d)+'<div class="dot"></div>';
+    el.onclick=()=>{ playClick('date'); sel=new Date(d); cursor=new Date(d); render(true); };
+    box.appendChild(el);
+  }
+}
+function renderMonth(){
+  const box=document.getElementById('month'), grid=document.getElementById('mgrid');
+  box.className='month'+(mode==='month'?' open':'');
+  if(mode!=='month') return;
+  grid.innerHTML='';
+  const first=new Date(cursor.getFullYear(),cursor.getMonth(),1);
+  const start=monday(first), today=new Date();
+  for(let i=0;i<42;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const el=document.createElement('button');
+    el.className='cell'+(d.getMonth()!==cursor.getMonth()?' dim':'')+(same(d,sel)?' sel':'')+(same(d,today)?' today':'')+((data[key(d)]||[]).length?' has':'');
+    el.innerHTML='<span>'+d.getDate()+'</span>'+cellSub(d)+'<span class="dot"></span>';
+    el.onclick=()=>{ playClick('date'); sel=new Date(d); cursor=new Date(d); render(true); };
+    grid.appendChild(el);
+  }
+}
+function renderList(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  const items=(data[key(sel)]||[]).slice().sort((a,b)=>a.time.localeCompare(b.time));
+  if(!items.length){ list.innerHTML='<div class="empty">这天暂无日程，点 + 添加</div>'; return; }
+  items.forEach(it=>{
+    const row=document.createElement('div'); row.className='item';
+    row.innerHTML='<span class="t"></span><span class="x"></span><button class="del" title="删除">×</button>';
+    row.querySelector('.t').textContent=it.time;
+    row.querySelector('.x').textContent=it.text;
+    row.querySelector('.del').onclick=()=>{ playClick('del');
+      data[key(sel)]=(data[key(sel)]||[]).filter(x=>!(x.time===it.time&&x.text===it.text));
+      if(!data[key(sel)].length) delete data[key(sel)];
+      save(); render(false);
+    };
+    list.appendChild(row);
+  });
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('toggle').className='toggle'+(m==='month'?' is-month':'');
+  document.getElementById('btnWeek').className=m==='week'?'on':'';
+  document.getElementById('btnMonth').className=m==='month'?'on':'';
+  render(false);
+  if(ipc) ipc.send('resize', (m==='month'?665:425)+(document.getElementById('menu').classList.contains('open')?120:0));
+}
+document.getElementById('btnWeek').onclick=()=>{ playClick('toggle'); setMode('week'); };
+document.getElementById('btnMonth').onclick=()=>{ playClick('toggle'); setMode('month'); };
+document.getElementById('prev').onclick=()=>{ playClick('nav'); if(mode==='week') cursor.setDate(cursor.getDate()-7); else cursor.setMonth(cursor.getMonth()-1); render(false); };
+document.getElementById('next').onclick=()=>{ playClick('nav'); if(mode==='week') cursor.setDate(cursor.getDate()+7); else cursor.setMonth(cursor.getMonth()+1); render(false); };
+document.getElementById('plus').onclick=()=>{ playClick('plus'); const a=document.getElementById('add'); a.className='add'+(a.classList.contains('open')?'':' open'); if(a.classList.contains('open')) document.getElementById('inText').focus(); };
+function addItem(){
+  const time=document.getElementById('inTime').value||'09:00';
+  const text=document.getElementById('inText').value.trim();
+  if(!text) return;
+  playClick('ok');
+  const k=key(sel); data[k]=data[k]||[]; data[k].push({time,text}); save();
+  document.getElementById('inText').value='';
+  document.getElementById('add').className='add';
+  render(false);
+}
+document.getElementById('btnAdd').onclick=addItem;
+document.getElementById('inText').addEventListener('keydown',e=>{ if(e.key==='Enter') addItem(); });
+document.getElementById('gear').onclick=()=>{ playClick('gear'); const m=document.getElementById('menu'); m.className='menu'+(m.classList.contains('open')?'':' open'); if(ipc) ipc.send('resize',(mode==='month'?665:425)+(m.classList.contains('open')?120:0)); };
+const _chkSound=document.getElementById('chkSound'); _chkSound.checked=soundOn;
+_chkSound.onchange=e=>{ soundOn=e.target.checked; localStorage.setItem('cal-widget-sound', soundOn?'1':'0'); if(soundOn) playClick('toggle'); };
+document.getElementById('chkTop').onchange=e=>{ if(ipc) ipc.send('set-top',e.target.checked); };
+document.getElementById('rngOp').oninput=e=>{ if(ipc) ipc.send('set-opacity',e.target.value/100); else document.querySelector('.stage').style.opacity=e.target.value/100; };
+document.getElementById('btnQuit').onclick=()=>{ if(ipc) ipc.send('quit'); else window.close(); };
+// 到时提醒：每20秒查一次，同一条只提醒一次
+let reminded={};
+function checkRemind(){
+  const now=new Date(), k=key(now);
+  const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  (data[k]||[]).forEach(it=>{
+    const id=k+it.time+it.text;
+    if(it.time===hm && !reminded[id]){
+      reminded[id]=1;
+      if(ipc) ipc.send('notify','日程提醒 '+it.time,it.text);
+      else if(window.Notification && Notification.permission==='granted') new Notification('日程提醒 '+it.time,{body:it.text});
+    }
+  });
+}
+if(window.Notification && Notification.permission==='default') Notification.requestPermission();
+setInterval(checkRemind,20000); checkRemind();
+render(false);
+const _q=new URLSearchParams(location.search); if(_q.get('noanim')){const st=document.createElement('style');st.textContent='*{animation:none!important;transition:none!important}';document.head.appendChild(st);} if(_q.get('view')==='month') setMode('month');
+</script></body></html>

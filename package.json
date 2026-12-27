@@ -1,0 +1,1 @@
+{"description":"新拟态桌面日历小组件","devDependencies":{"electron":"^31.0.0"},"main":"main.js","name":"calendar-widget","productName":"桌面日历","scripts":{"start":"electron ."},"version":"1.0.0"}
