@@ -18,20 +18,19 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .gear{width:38px;height:38px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center}
 .gear:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
 .topbtns{display:flex;gap:8px;align-items:center}
-.weather{width:100%;margin-top:9px;border-radius:17px;padding:7px 14px 6px;box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light);background:transparent;text-align:left}
-.weather:active{box-shadow:inset 4px 4px 8px var(--dark),inset -4px -4px 8px var(--light)}
-.weather .wtop{display:flex;align-items:center;gap:10px}
-.weather .wtemp{font-size:40px;line-height:1;font-weight:300;color:var(--text);font-variant-numeric:tabular-nums}
-.weather .wloc{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap}
+.weather{flex:0 0 160px;margin-left:auto;padding:1px 0 0 12px;border-left:1px solid rgba(174,183,194,.45);background:transparent;text-align:left}
+.weather .wtop{display:flex;align-items:center;gap:6px}
+.weather .wtemp{font-size:34px;line-height:1;font-weight:300;color:var(--text);font-variant-numeric:tabular-nums}
+.weather .wloc{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap}
 .weather .wloc i{font-style:normal;color:var(--accent)}
-.weather .wcond{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
-.weather .wicon{margin-left:auto;font-size:38px;line-height:1}
-.weather .wdays{display:flex;margin-top:5px;border-top:1px solid rgba(174,183,194,.35);padding-top:5px}
+.weather .wcond{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.weather .wicon{margin-left:auto;font-size:30px;line-height:1}
+.weather .wdays{display:flex;margin-top:4px}
 .weather .wday{flex:1;text-align:center}
-.weather .wday .dl{font-size:12px;font-weight:700;color:var(--muted)}
-.weather .wday .di{font-size:20px;color:#7E8CA0;line-height:1.25}
-.weather .wday .dr{font-size:12px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
-.weather .wmsg{font-size:13px;color:var(--muted);font-weight:600;padding:10px 0;text-align:center}
+.weather .wday .dl{font-size:10px;font-weight:700;color:var(--muted)}
+.weather .wday .di{font-size:15px;color:#7E8CA0;line-height:1.2}
+.weather .wday .dr{font-size:10px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.weather .wmsg{font-size:12px;color:var(--muted);font-weight:600;padding:16px 0;text-align:center}
 .close{width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:600;color:var(--muted);box-shadow:4px 4px 8px var(--dark),-4px -4px 8px var(--light);display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
 .close:hover{color:#fff;background:#E5484D}
 .close:active{box-shadow:inset 3px 3px 6px var(--dark),inset -3px -3px 6px var(--light)}
@@ -40,12 +39,12 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
 .menu .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
 .menu input[type=range]{width:130px;accent-color:var(--accent)}
 .menu .quit{color:var(--accent);font-weight:700;background:transparent;font-size:13px}
-.head{display:flex;align-items:flex-end;gap:12px;margin:13px 2px 3px}
-.big{font-size:66px;line-height:.95;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;transition:opacity .25s,transform .25s}
+.head{display:flex;align-items:center;gap:10px;margin:11px 2px 3px}
+.big{font-size:54px;line-height:.95;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;transition:opacity .25s,transform .25s}
 .big.fade{opacity:0;transform:translateY(6px)}
-.meta{padding-bottom:5px}
-.meta .wd{font-size:18px;font-weight:700;color:var(--text)}
-.meta .ym{font-size:13px;color:var(--muted);margin-top:2px}
+.meta{flex:0 0 62px}
+.meta .wd{font-size:16px;white-space:nowrap;font-weight:700;color:var(--text)}
+.meta .ym{font-size:11px;white-space:nowrap;color:var(--muted);margin-top:2px}
 .lunar{display:flex;align-items:center;gap:7px;margin:6px 2px 0;font-size:14px;color:var(--muted);font-weight:600;transition:opacity .25s}
 .lunar.fade{opacity:0}
 .lunar b{color:var(--text)}
@@ -132,9 +131,9 @@ button{-webkit-app-region:no-drag;cursor:pointer;border:none;background:var(--bg
   <div class="head drag">
     <div class="big" id="big">27</div>
     <div class="meta"><div class="wd" id="wd">星期日</div><div class="ym" id="ym" title="滚轮翻页，点这里回今天" style="cursor:pointer">2026年12月</div></div>
+    <button class="weather" id="weather" title="点击刷新天气"><div class="wmsg">➤ 定位中…</div></button>
   </div>
   <div class="lunar" id="lunar"></div>
-  <button class="weather" id="weather" title="点击刷新天气"><div class="wmsg">➤ 定位中… 天气加载中</div></button>
   <div class="week" id="week"></div>
   <div class="month" id="month">
     <div class="mhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="we">六</span><span class="we">日</span></div>
@@ -387,7 +386,7 @@ setInterval(checkRemind,20000); checkRemind();
 let cds=[]; try{ cds=JSON.parse(localStorage.getItem('cal-widget-countdowns')||'[]'); }catch(e){ cds=[]; }
 let cdIdx=parseInt(localStorage.getItem('cal-widget-cd-idx')||'0')||0;
 function saveCds(){ localStorage.setItem('cal-widget-countdowns',JSON.stringify(cds)); localStorage.setItem('cal-widget-cd-idx',String(cdIdx)); }
-function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?694:496)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
+function sendResize(){ if(ipc) ipc.send('resize',(mode==='month'?610:412)+(document.getElementById('menu').classList.contains('open')?150:0)+(document.getElementById('cdEdit').classList.contains('open')?525:0)); }
 function cdDays(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+'T00:00:00'); return Math.round((d-t)/86400000); }
 function cdEffective(c){
   const today=new Date(); today.setHours(0,0,0,0);
